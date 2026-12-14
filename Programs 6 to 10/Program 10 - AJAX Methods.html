@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AJAX Methods</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f2f2f2;
+      padding: 20px;
+    }
+    .container {
+      width: 600px;
+      max-width: 100%;
+      margin: auto;
+    }
+    h1 {
+      text-align: center;
+    }
+    .box {
+      background-color: white;
+      border: 1px solid black;
+      padding: 15px;
+      margin: 15px 0;
+    }
+    button {
+      padding: 8px 15px;
+      background-color: black;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    p {
+      padding: 10px;
+      background-color: #eee;
+    }
+  </style>
+  <script>
+    // Sample resources kept in this single HTML file.
+    // Blob URLs let the AJAX examples request the same sample text and JSON data.
+    const textURL = URL.createObjectURL(new Blob([
+      "Welcome to AJAX Programming.\nThis text is loaded from a text file using AJAX."
+    ], { type: "text/plain" }));
+
+    const jsonURL = URL.createObjectURL(new Blob([
+      JSON.stringify({ name: "Rahul", age: 21, course: "CSE" })
+    ], { type: "application/json" }));
+
+    // a) AJAX without jQuery.
+    function loadText() {
+      var x = new XMLHttpRequest();
+      x.open("GET", textURL, true);
+      x.onload = function() {
+        document.getElementById("text1").innerHTML = x.responseText;
+      };
+      x.send();
+    }
+
+    // b) AJAX with jQuery.
+    function loadTextJQuery() {
+      $.ajax({
+        url: textURL,
+        success: function(data) {
+          $("#text2").html(data);
+        }
+      });
+    }
+
+    // c) getJSON().
+    function loadJSON() {
+      $.getJSON(jsonURL, function(data) {
+        $("#text3").html(
+          "Name: " + data.name + "<br>" +
+          "Age: " + data.age + "<br>" +
+          "Course: " + data.course
+        );
+      });
+    }
+
+    // d) parseJSON().
+    function parseJSONData() {
+      var str = '{"name":"Rahul","age":20,"course":"CSE"}';
+      var data = $.parseJSON(str);
+      $("#text4").html(
+        "Name: " + data.name + "<br>" +
+        "Age: " + data.age + "<br>" +
+        "Course: " + data.course
+      );
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <h1>AJAX Methods</h1>
+
+    <div class="box">
+      <h2>a) AJAX without jQuery</h2>
+      <button onclick="loadText()">Load Text</button>
+      <p id="text1"></p>
+    </div>
+
+    <div class="box">
+      <h2>b) AJAX with jQuery</h2>
+      <button onclick="loadTextJQuery()">Load Text</button>
+      <p id="text2"></p>
+    </div>
+
+    <div class="box">
+      <h2>c) getJSON() Method</h2>
+      <button onclick="loadJSON()">Load JSON</button>
+      <p id="text3"></p>
+    </div>
+
+    <div class="box">
+      <h2>d) parseJSON() Method</h2>
+      <button onclick="parseJSONData()">Parse JSON</button>
+      <p id="text4"></p>
+    </div>
+  </div>
+</body>
+</html>

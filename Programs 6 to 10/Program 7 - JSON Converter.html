@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>JSON Converter</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial;
+      background: lightgray;
+    }
+    textarea, button {
+      margin: 8px;
+      padding: 8px;
+    }
+    textarea {
+      width: 80%;
+      height: 120px;
+    }
+    button {
+      background: blue;
+      color: white;
+      border: 0;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>JSON Converter</h2>
+
+  <textarea id="data" placeholder="Enter JSON or CSV or String"></textarea><br>
+
+  <button onclick="obj()">JSON to Object</button>
+  <button onclick="date()">JSON to Date</button>
+  <button onclick="csv()">JSON to CSV</button>
+  <button onclick="json()">CSV to JSON</button>
+  <button onclick="hash()">SHA-256 Hash</button>
+  <br>
+
+  <textarea id="output" placeholder="Output will appear here"></textarea>
+
+  <script>
+    function obj() {
+      try {
+        var result = JSON.parse(document.getElementById("data").value);
+        document.getElementById("output").value = Object.entries(result)
+          .map(([key, value]) => key + ": " + value)
+          .join("\n");
+      } catch (error) {
+        document.getElementById("output").value = "Invalid JSON";
+      }
+    }
+
+    function date() {
+      try {
+        var result = new Date(JSON.parse(document.getElementById("data").value).date);
+        document.getElementById("output").value = result;
+      } catch (error) {
+        document.getElementById("output").value = "Enter JSON containing a date property";
+      }
+    }
+
+    function csv() {
+      try {
+        var x = JSON.parse(document.getElementById("data").value);
+        var s = Object.keys(x[0]).join(",") + "\n";
+        x.forEach(function(a) {
+          s += Object.values(a).join(",") + "\n";
+        });
+        document.getElementById("output").value = s;
+      } catch (error) {
+        document.getElementById("output").value = "Enter a JSON array of objects";
+      }
+    }
+
+    function json() {
+      var l = document.getElementById("data").value.trim().split("\n");
+      var k = l[0].split(",");
+      var x = [];
+
+      for (var i = 1; i < l.length; i++) {
+        var v = l[i].split(","), o = {};
+        for (var j = 0; j < k.length; j++) {
+          o[k[j]] = v[j];
+        }
+        x[i - 1] = o;
+      }
+
+      document.getElementById("output").value = JSON.stringify(x);
+    }
+
+    async function hash() {
+      try {
+        var str = document.getElementById("data").value;
+        var bytes = new TextEncoder().encode(str);
+        var result = await crypto.subtle.digest("SHA-256", bytes);
+        var hash = Array.from(new Uint8Array(result))
+          .map(b => b.toString(16).padStart(2, "0"))
+          .join("");
+
+        document.getElementById("output").value = "Hash: " + hash;
+      } catch (error) {
+        document.getElementById("output").value = "Run this page using localhost or HTTPS";
+      }
+    }
+  </script>
+</body>
+</html>
